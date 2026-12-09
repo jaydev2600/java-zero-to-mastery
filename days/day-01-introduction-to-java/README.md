@@ -10,23 +10,25 @@ This lesson explains what Java is, why its compiled code can run across platform
 
 By the end of this lesson, you should be able to:
 
-- [How Does a Programming Language Work?](#1-how-does-a-programming-language-work)
-- [Challenges of C and C++](#2-what-challenges-did-developers-face-with-c-and-c)
-- [Why Was Java Created?](#3-why-was-java-created)
-- [What Is Java?](#5-what-is-java)
-- [History of Java](#6-a-brief-history)
-- [Features of Java](#7-main-features-and-their-practical-meaning)
-- [Java Platform Independence (WORA)](#4-how-does-java-achieve-platform-independence)
-- [C/C++ Compilation vs Java Compilation](#5-cc-compilation-vs-java-compilation)
-- [JDK, JRE, and JVM](#9-jdk-jre-and-jvm-the-high-level-view)
-- [Internal Working of Java](#10-internal-working)
-- [Java Bytecode and Execution Lifecycle](#10-internal-working)
-- [Interpreter and JIT Compiler](#103-interpreter-and-jit-compiler)
-- [First Java Program: Compilation and Execution](#11-code-example)
-- [Bytecode Inspection Using `javap`](#114-inspect-the-bytecode)
-- [Real-World Applications of Java](#real-world-use-cases)
-
-**Companion files:** [Interview questions and answers](./day-01-interview-questions.md) ·
+- [Day 01 — Introduction to Java](#day-01--introduction-to-java)
+  - [Learning objectives](#learning-objectives)
+  - [1. How does a programming language work?](#1-how-does-a-programming-language-work)
+  - [2. What challenges did developers face with C and C++?](#2-what-challenges-did-developers-face-with-c-and-c)
+  - [3. Why was Java created?](#3-why-was-java-created)
+  - [4. How does Java achieve platform independence?](#4-how-does-java-achieve-platform-independence)
+  - [5. C/C++ compilation vs Java compilation](#5-cc-compilation-vs-java-compilation)
+  - [5. What is Java?](#5-what-is-java)
+  - [6. A brief history](#6-a-brief-history)
+  - [7. Main features and their practical meaning](#7-main-features-and-their-practical-meaning)
+  - [8. What problem does platform independence solve?](#8-what-problem-does-platform-independence-solve)
+  - [9. JDK, JRE and JVM: the high-level view](#9-jdk-jre-and-jvm-the-high-level-view)
+  - [10. Internal working](#10-internal-working)
+  - [11. Code example](#11-code-example)
+  - [Real-world use cases](#real-world-use-cases)
+  - [Common mistakes](#common-mistakes)
+  - [Key takeaways](#key-takeaways)
+  - [Knowledge-check questions](#knowledge-check-questions)
+- [References](#references)
 
 ---
 
@@ -48,17 +50,14 @@ This is understandable Java source code, but it is not itself a sequence of CPU 
 
 A simplified view is:
 
-```text
-Source code
-    |
-    v
-Compiler / Interpreter / Runtime
-    |
-    v
-Machine instructions (directly or through a runtime)
-    |
-    v
-CPU executes the instructions
+```mermaid
+flowchart LR
+    A["Source code"] --> B["Compiler / Interpreter / Runtime"]
+    B --> C["Machine instructions (directly or through a runtime)"]
+    C --> D["CPU executes the instructions"]
+
+    classDef bigger font-size:18px;
+    class A,B,C,D bigger;
 ```
 
 The exact process depends on the programming language and its implementation.
@@ -127,16 +126,15 @@ C and C++ compilers generally produce native machine code for a particular targe
 
 For example, a program built for Windows on an x86-64 processor will not normally run directly on Linux or on an ARM-based computer. Developers generally need to build and test the program for each target platform.
 
-```text
-                 Same C/C++ source code
-                           |
-                +----------+----------+
-                |                     |
-                v                     v
-         Windows compiler        Linux compiler
-                |                     |
-                v                     v
-        Windows executable       Linux executable
+```mermaid
+flowchart TD
+    A["Same C/C++ source code"]
+
+    A --> B["Windows compiler"]
+    A --> C["Linux compiler"]
+
+    B --> D["Windows executable"]
+    C --> E["Linux executable"]
 ```
 
 The source code may be portable, but the resulting native executable is usually platform-specific. Platform-specific APIs, libraries, compiler differences, and build settings can also require code changes.
@@ -237,33 +235,36 @@ Java uses an intermediate compilation step.
 
 #### Java compilation and execution
 
-```text
-                    Java source code
-                      Program.java
-                         |
-                         v
-                    Java compiler
-                      (javac)
-                         |
-                         v
-                    Java bytecode
-                    Program.class
-                    (same bytecode)
-                         |
-                         |
-          +--------------+--------------+
-          |              |              |
-          v              v              v
-      Windows JVM     Linux JVM      macOS JVM
-          |              |              |
-          v              v              v
-      Windows OS      Linux OS       macOS
-          |              |              |
-          v              v              v
-      Target CPU      Target CPU     Target CPU
-       executes        executes       executes
-        the              the            the
-     instructions    instructions   instructions
+```mermaid
+flowchart TD
+    A["`Java source code
+    Program.java`"]
+
+    B["`Java compiler
+    (javac)`"]
+
+    C["`Java bytecode
+    Program.class
+    (same bytecode)`"]
+
+    A --> B --> C
+
+    C --> D["Windows JVM"]
+    C --> E["Linux JVM"]
+    C --> F["macOS JVM"]
+
+    D --> G["Windows OS"]
+    E --> H["Linux OS"]
+    F --> I["macOS"]
+
+    G --> J["`Target CPU
+    executes the instructions`"]
+
+    H --> K["`Target CPU
+    executes the instructions`"]
+
+    I --> L["`Target CPU
+    executes the instructions`"]
 ```
 
 The Java compiler (`javac`) compiles `.java` source files into `.class` files containing bytecode. The bytecode is designed to be independent of a particular operating system or processor architecture.
@@ -284,35 +285,21 @@ The key idea is:
 
 #### Traditional native compilation
 
-```text
-C/C++ source code
-       |
-       v
-Native compiler
-       |
-       v
-Target-specific machine code
-       |
-       v
-Target CPU
+```mermaid
+flowchart TD
+    A["C/C++ source code"] --> B["Native compiler"]
+    B --> C["Target-specific machine code"]
+    C --> D["Target CPU"]
 ```
 
 #### Java compilation
 
-```text
-Java source code
-       |
-       v
-Java compiler (javac)
-       |
-       v
-JVM bytecode (.class)
-       |
-       v
-Platform-specific JVM
-       |
-       v
-Target CPU
+```mermaid
+flowchart TD
+    A["Java source code"] --> B["Java compiler (javac)"]
+    B --> C["JVM bytecode (.class)"]
+    C --> D["Platform-specific JVM"]
+    D --> E["Target CPU"]
 ```
 
 The major difference is the intermediate bytecode and the JVM runtime.
@@ -428,7 +415,7 @@ A native executable built for A usually cannot run directly on B. The CPU instru
 
 ---
 
-### 9. JDK, JRE and JVM: the high-level view
+## 9. JDK, JRE and JVM: the high-level view
 
 | Term | Expanded name            | Responsibility                                                                                                                                            |
 | ---- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -695,6 +682,8 @@ The Java SE 21 references intentionally match the example baseline. Historical s
 | Oak and the original design team              | [Java Language Specification: original preface][history-preface] |
 | JVM purpose and implementation choices        | [JVM Specification, Chapter 1][jvms-intro]                       |
 | Class-file independence and runtime structure | [JVM Specification, Chapter 2][jvms-structure]                   |
+| Primitive types and specified ranges          | [JLS §4.2: Primitive Types and Values][jls-types]                |
+| Class-file contents and versions              | [JVMS §4.1: The ClassFile Structure][class-format]               |
 | Loading, linking and initialization           | [JVM Specification, Chapter 5][jvms-loading]                     |
 | Compilation and release targets               | [The javac Command][javac]                                       |
 | Class and source-file launch modes            | [The java Command][java]                                         |
@@ -704,6 +693,7 @@ The Java SE 21 references intentionally match the example baseline. Historical s
 | Oracle JRE packaging changes                  | [Migration Guide: Significant Changes in JDK 11][jdk-packaging]  |
 | Custom runtime images                         | [The jlink Command][jlink]                                       |
 | Native interoperability                       | [JNI Specification: Introduction][jni]                           |
+| Filesystem behavior                           | [Path API][path]                                                 |
 | C/C++ targets and cross-compilation           | [Clang: Cross-compilation][clang]                                |
 
 [jls-intro]: https://docs.oracle.com/javase/specs/jls/se21/html/jls-1.html
